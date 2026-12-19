@@ -12,3 +12,4 @@ COPY --from=builder --chown=node:node /app .
 USER node
 EXPOSE 3000
 CMD ["npm","start"]
+LABEL org.opencontainers.image.source=https://github.com/lakshya85664/PeopleCore
