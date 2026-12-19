@@ -1,0 +1,19 @@
+{
+  "url": "https://quartered-justifier-alone.ngrok-free.dev",
+  "tls_certificate_verified": true,
+  "checks": {
+    "/": {
+      "status": 200,
+      "passed": true
+    },
+    "/api/v1/health": {
+      "status": 200,
+      "passed": true
+    },
+    "/api/v1/ready": {
+      "status": 200,
+      "passed": true
+    }
+  },
+  "passed": true
+}
