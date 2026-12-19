@@ -47,3 +47,6 @@ def summary(p: WorkforceInput):
         raise HTTPException(422, "Invalid population totals")
     pct=lambda a,b: round(100*a/b,2) if b else 0
     return {**p.model_dump(),"attendance_rate":pct(p.present,p.headcount),"leave_utilization":pct(p.leave_used,p.leave_total),"attrition_rate":pct(p.exits,(p.opening_headcount+p.headcount)/2)}
+
+from knowledge import router
+app.include_router(router(service_auth))

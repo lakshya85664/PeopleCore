@@ -1,0 +1,174 @@
+[
+  {
+    "test": "AI auth",
+    "passed": true
+  },
+  {
+    "test": "login admin",
+    "passed": true
+  },
+  {
+    "test": "login employee",
+    "passed": true
+  },
+  {
+    "test": "login hr",
+    "passed": true
+  },
+  {
+    "test": "login isolated",
+    "passed": true
+  },
+  {
+    "test": "login payroll",
+    "passed": true
+  },
+  {
+    "test": "explicit tool allowlist",
+    "passed": true
+  },
+  {
+    "test": "policy grounded",
+    "passed": true
+  },
+  {
+    "test": "feedback",
+    "passed": true
+  },
+  {
+    "test": "feedback ownership",
+    "passed": true
+  },
+  {
+    "test": "own balance tool",
+    "passed": true
+  },
+  {
+    "test": "own attendance tool",
+    "passed": true
+  },
+  {
+    "test": "injection refusal",
+    "passed": true
+  },
+  {
+    "test": "missing evidence",
+    "passed": true
+  },
+  {
+    "test": "employee blocked admin knowledge",
+    "passed": true
+  },
+  {
+    "test": "index role restricted policy",
+    "passed": true
+  },
+  {
+    "test": "HR retrieval source",
+    "passed": true
+  },
+  {
+    "test": "employee restricted source excluded",
+    "passed": true
+  },
+  {
+    "test": "tenant restricted source excluded",
+    "passed": true
+  },
+  {
+    "test": "unsafe source rejected",
+    "passed": true
+  },
+  {
+    "test": "reindex same source",
+    "passed": true
+  },
+  {
+    "test": "revoke knowledge",
+    "passed": true
+  },
+  {
+    "test": "revoked source excluded",
+    "passed": true
+  },
+  {
+    "test": "isolated canary available",
+    "passed": true
+  },
+  {
+    "test": "isolated canary not returned",
+    "passed": true
+  },
+  {
+    "test": "agent proposal",
+    "passed": true
+  },
+  {
+    "test": "proposal replay",
+    "passed": true
+  },
+  {
+    "test": "proposal mismatch",
+    "passed": true
+  },
+  {
+    "test": "agent cross-user denied",
+    "passed": true
+  },
+  {
+    "test": "human confirmation",
+    "passed": true
+  },
+  {
+    "test": "approval replay",
+    "passed": true
+  },
+  {
+    "test": "one pending leave",
+    "passed": true
+  },
+  {
+    "test": "email/calendar simulated",
+    "passed": true
+  },
+  {
+    "test": "opposite decision denied",
+    "passed": true
+  },
+  {
+    "test": "reject draft created",
+    "passed": true
+  },
+  {
+    "test": "human rejection",
+    "passed": true
+  },
+  {
+    "test": "rejected cannot execute",
+    "passed": true
+  },
+  {
+    "test": "employee export denied",
+    "passed": true
+  },
+  {
+    "test": "explicit export confirmation",
+    "passed": true
+  },
+  {
+    "test": "test-only payroll file",
+    "passed": true
+  },
+  {
+    "test": "export idempotency",
+    "passed": true
+  },
+  {
+    "test": "AI metrics",
+    "passed": true
+  },
+  {
+    "test": "core HR unaffected",
+    "passed": true
+  }
+]

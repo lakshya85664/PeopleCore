@@ -1,0 +1,1 @@
+Workspace evidence: API typecheck and 17 tests; Python 13 tests; deterministic evaluation 6/6; Next production build. Docker and live PostgreSQL tests are pending local Windows execution. Mock provider and outbox intentionally simulate external dependencies. No real payroll or email is sent.

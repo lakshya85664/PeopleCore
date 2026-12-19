@@ -4,6 +4,7 @@ import {rateLimit} from "express-rate-limit";
 import jwt from "jsonwebtoken";
 import {randomBytes,createHash,randomUUID} from "node:crypto";
 import {z} from "zod";
+import {makeAIRouter,makeIntegrationsRouter} from "./ai.js";
 import {db,tx,Client} from "./db.js";
 import {Actor,hr,payroll,subjectScope,periodDays} from "./policy.js";
 const app=express();
@@ -77,6 +78,8 @@ api.post("/documents",async(q,r)=>{const a=actor(r);assert(hr(a),403,"HR access 
 api.get("/documents/:id",async(q,r)=>{const a=actor(r),id=uuid.parse(q.params.id);const {rows:[d]}=await db.query("SELECT id,title,content FROM documents WHERE tenant_id=$1 AND id=$2 AND ($3::boolean OR employee_id=$4)",[a.tenant_id,id,hr(a),a.employee_id]);assert(d,404,"Document not found");out(r,d);});
 api.get("/audit",async(q,r)=>{const a=actor(r);assert(hr(a),403,"HR access required");const p=page(q);out(r,(await db.query("SELECT * FROM audit_logs WHERE tenant_id=$1 ORDER BY id DESC LIMIT $2 OFFSET $3",[a.tenant_id,p.limit,p.offset])).rows);});
 api.get("/analytics",async(_q,r)=>{const a=actor(r);assert(hr(a)||a.role==="manager",403,"Analytics access required");const s=subjectScope(a,"e");const {rows:[v]}=await db.query(`WITH scoped AS (SELECT e.* FROM employees e WHERE ${s.sql}) SELECT count(*) FILTER(WHERE status='active')::int AS headcount,count(*) FILTER(WHERE status='active' AND EXISTS(SELECT 1 FROM attendance t WHERE t.employee_id=scoped.id AND t.tenant_id=scoped.tenant_id AND work_date=(now() AT TIME ZONE 'Asia/Kolkata')::date))::int AS present,count(*) FILTER(WHERE hire_date>=date_trunc('month',current_date))::int AS hires,count(*) FILTER(WHERE offboard_date>=date_trunc('month',current_date))::int AS exits,count(*) FILTER(WHERE hire_date<date_trunc('month',current_date) AND (offboard_date IS NULL OR offboard_date>=date_trunc('month',current_date)))::int AS opening_headcount,COALESCE((SELECT sum(days)::int FROM leave_requests l JOIN scoped e ON e.id=l.employee_id WHERE l.status='approved' AND l.kind='annual' AND extract(year from l.start_date)=extract(year from current_date)),0) AS leave_used,COALESCE((SELECT sum(remaining)::int FROM leave_balances l JOIN scoped e ON e.id=l.employee_id WHERE year=extract(year from current_date)),0) AS leave_remaining FROM scoped`,s.params);const {leave_remaining,...stats}=v;out(r,await service("/workforce/summary",{...stats,leave_total:v.leave_used+leave_remaining}));});
+api.use("/ai",makeAIRouter());
+api.use("/integrations",makeIntegrationsRouter());
 app.use((_q,r)=>r.status(404).json({error:{message:"Not found"},request_id:r.locals.rid}));
 app.use((e:unknown,_q:Request,r:Response,_n:NextFunction)=>{const err=e as {code?:string;type?:string;status?:number};const status=e instanceof Err?e.status:e instanceof z.ZodError?400:["23505","23P01"].includes(err.code||"")?409:["23503","23514","22007","22008"].includes(err.code||"")?400:err.type==="entity.parse.failed"?400:503;const message=e instanceof Err?e.message:status===400?"Invalid input":status===409?"Duplicate or overlapping record":"Service temporarily unavailable";r.status(status).json({error:{message},request_id:r.locals.rid});});
 export default app;

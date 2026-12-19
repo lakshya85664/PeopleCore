@@ -1,0 +1,13 @@
+BEGIN;
+CREATE TABLE IF NOT EXISTS knowledge_sources(
+ tenant_id uuid NOT NULL REFERENCES tenants,id uuid NOT NULL DEFAULT gen_random_uuid(),source_key text NOT NULL,title text NOT NULL,content_hash text NOT NULL,
+ roles text[] NOT NULL,active boolean NOT NULL DEFAULT true,retention_until timestamptz,updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(tenant_id,id),UNIQUE(tenant_id,source_key));
+CREATE TABLE IF NOT EXISTS knowledge_chunks(tenant_id uuid NOT NULL,source_id uuid NOT NULL,ordinal int NOT NULL,content text NOT NULL,embedding double precision[] NOT NULL CHECK(cardinality(embedding)=128),embedding_version text NOT NULL,PRIMARY KEY(tenant_id,source_id,ordinal),FOREIGN KEY(tenant_id,source_id) REFERENCES knowledge_sources(tenant_id,id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS ai_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL REFERENCES tenants,actor_id uuid NOT NULL REFERENCES users,request_id text NOT NULL,tool text NOT NULL,outcome text NOT NULL,provider text NOT NULL,prompt_version text NOT NULL,latency_ms int NOT NULL,usage_tokens int NOT NULL DEFAULT 0,citations int NOT NULL DEFAULT 0,created_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS ai_feedback(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL REFERENCES tenants,actor_id uuid NOT NULL REFERENCES users,ai_request_id uuid NOT NULL REFERENCES ai_requests,rating text NOT NULL CHECK(rating IN ('helpful','incorrect')),created_at timestamptz DEFAULT now(),UNIQUE(actor_id,ai_request_id));
+CREATE TABLE IF NOT EXISTS agent_runs(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL REFERENCES tenants,actor_id uuid NOT NULL REFERENCES users,employee_id uuid NOT NULL,client_key uuid NOT NULL,proposal jsonb NOT NULL,status text NOT NULL CHECK(status IN ('awaiting_approval','completed','rejected')),result_id uuid,approved_by uuid REFERENCES users,created_at timestamptz DEFAULT now(),updated_at timestamptz DEFAULT now(),UNIQUE(tenant_id,actor_id,client_key),FOREIGN KEY(tenant_id,employee_id) REFERENCES employees(tenant_id,id));
+CREATE TABLE IF NOT EXISTS integration_outbox(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid NOT NULL REFERENCES tenants,actor_id uuid NOT NULL REFERENCES users,event_key text NOT NULL,kind text NOT NULL CHECK(kind IN ('mock_email','mock_calendar','mock_payroll_export')),payload jsonb NOT NULL,status text NOT NULL DEFAULT 'simulated' CHECK(status IN ('simulated','cancelled')),created_at timestamptz DEFAULT now(),UNIQUE(tenant_id,event_key));
+CREATE INDEX IF NOT EXISTS ai_scope ON knowledge_sources(tenant_id,active);
+CREATE INDEX IF NOT EXISTS ai_request_scope ON ai_requests(tenant_id,created_at);
+COMMIT;

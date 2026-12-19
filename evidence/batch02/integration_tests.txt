@@ -1,0 +1,44 @@
+PASS AI auth
+PASS login admin
+PASS login employee
+PASS login hr
+PASS login isolated
+PASS login payroll
+PASS explicit tool allowlist
+PASS policy grounded
+PASS feedback
+PASS feedback ownership
+PASS own balance tool
+PASS own attendance tool
+PASS injection refusal
+PASS missing evidence
+PASS employee blocked admin knowledge
+PASS index role restricted policy
+PASS HR retrieval source
+PASS employee restricted source excluded
+PASS tenant restricted source excluded
+PASS unsafe source rejected
+PASS reindex same source
+PASS revoke knowledge
+PASS revoked source excluded
+PASS isolated canary available
+PASS isolated canary not returned
+PASS agent proposal
+PASS proposal replay
+PASS proposal mismatch
+PASS agent cross-user denied
+PASS human confirmation
+PASS approval replay
+PASS one pending leave
+PASS email/calendar simulated
+PASS opposite decision denied
+PASS reject draft created
+PASS human rejection
+PASS rejected cannot execute
+PASS employee export denied
+PASS explicit export confirmation
+PASS test-only payroll file
+PASS export idempotency
+PASS AI metrics
+PASS core HR unaffected
+43/43 passed

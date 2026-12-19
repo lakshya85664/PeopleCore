@@ -1,0 +1,27 @@
+
+> peoplecore-api@1.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /app
+
+ ✓ tests/ai.test.ts (7 tests) 36ms
+stdout | tests/core.test.ts > core security > health
+{"request_id":"e2e4ced1-6141-4231-8e81-a681faafb64f","method":"GET","path":"/health","status":200,"ms":16}
+
+stdout | tests/core.test.ts > core security > rejects unauthenticated
+{"request_id":"4e02ee24-01e3-4619-9aa8-0962c4d9b805","method":"GET","path":"/api/v1/employees","status":401,"ms":7}
+
+stdout | tests/core.test.ts > core security > rejects invalid JWT
+{"request_id":"99143e66-fe7f-478b-93f7-8a7b699fa8de","method":"GET","path":"/api/v1/payslips","status":401,"ms":4}
+
+stdout | tests/core.test.ts > core security > validates login
+{"request_id":"58ef2c3d-31c0-468d-9775-6357ec650b82","method":"POST","path":"/api/v1/auth/login","status":400,"ms":24}
+
+ ✓ tests/core.test.ts (10 tests) 189ms
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  12:53:24
+   Duration  3.89s (transform 1.48s, setup 0ms, collect 4.48s, tests 225ms, environment 1ms, prepare 564ms)
+
