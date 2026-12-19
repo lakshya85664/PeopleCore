@@ -2,6 +2,10 @@
 
 Technical Skills Evaluation • Project 07 • HRMS / Workforce Management
 
+**Author:** Lakshya Paliwal | **Release evidence:** 19 December 2026
+
+[Source repository](https://github.com/lakshya85664/PeopleCore) • [CI/CD](https://github.com/lakshya85664/PeopleCore/actions) • [Security remediation commit](https://github.com/lakshya85664/PeopleCore/commit/6c1fc6a2db7cd1d3eebd4ac545873826383b96bf)
+
 A synthetic-data, multi-tenant workforce platform with role-scoped HR operations, payroll, analytics and a controlled AI workspace. No real employee data, bank instructions or statutory payroll claims.
 
 ## Technology stack
@@ -92,7 +96,29 @@ scripts\verify_batch02.cmd
 scripts\verify_batch03.cmd
 ```
 
-Each script writes separate evidence; use sequentially after corresponding migrations. Existing evidence reports Batch 01 29/29 and Batch 02 43/43 integration passes from local Windows runs. Regression scripts preserve prior synthetic data and replay existing fixtures. Actual final evidence comes from evidence/batch03. Workspace-only tests are identified as such.
+Each script writes separate evidence; use sequentially after corresponding migrations. Regression scripts preserve prior synthetic data and replay existing fixtures. Run them sequentially to reduce resource contention. Workspace-only tests are identified as such.
+
+| Verification | Local result |
+|---|---:|
+| API unit suite (Vitest 5.1.2 retest) | 21/21 |
+| Python tests | 14/14 |
+| Deterministic AI evaluation | 6/6 |
+| Batch 01 core integration | 29/29 |
+| Batch 02 AI integration | 43/43 |
+| Batch 03 release integration | 38/38 first run; 33/33 subsequent replay |
+| Total across original final suites (not cumulative repeated runs) | **151/151** |
+| API and web TypeScript checks | Pass |
+| API npm audit after remediation | 0 vulnerabilities |
+| Frontend npm audit after remediation | 0 critical; 2 high, 1 moderate |
+| AES-256-GCM backup and temporary DB recovery | Pass |
+| Worker failure, retry and replay | Pass |
+| HTTPS certificate and three HTTP endpoints | Pass (temporary tunnel) |
+
+Evidence: [batch01](evidence/batch01), [batch02](evidence/batch02), [batch03](evidence/batch03). Key release records: [release regression](evidence/batch03/release_integration.txt), [AI evaluation](evidence/batch03/ai_evaluation.json), [backup and restore](evidence/batch03/backup_restore.json), [worker incident](evidence/batch03/worker_incident.txt), [API audit](evidence/batch03/api_audit.txt), [web audit](evidence/batch03/web_audit.txt), [HTTPS](evidence/batch03/https.json).
+
+The 33-check replay follows the already-approved leave branch, rather than repeating all initial approval transitions. A fresh GitHub-hosted database subsequently passed 38/38 after the identifier compatibility correction.
+
+The API audit was repeated inside the rebuilt container, returning zero findings. Frontend type checking and image build passed after Next.js 15.5.31 / Zod 4.6.7 updates. Residual PostCSS and Sharp high-severity findings and one moderate finding require remediation before a real production rollout; no forced major upgrade was made. The critical threshold is not equivalent to a clean security review.
 
 ## Backup, incident and HTTPS
 
@@ -118,10 +144,80 @@ git remote add origin https://github.com/YOUR_USERNAME/PeopleCore.git
 git push -u origin main
 ```
 
-Actual repository URL, CI result, published package links and public HTTPS evidence must be collected after push/deployment.
+### Release record
+
+- Repository: https://github.com/lakshya85664/PeopleCore
+- Initial release commit: `a532b63`; security remediation: `6c1fc6a`.
+- Initial CI run passed the test gates, but failed dependency audit; image publishing was skipped.
+- Remediation CI: [run 50500184205](https://github.com/lakshya85664/PeopleCore/actions/runs/50500184205) hit a PostgreSQL identifier compatibility issue after Zod 4 tightened UUID validation. Commit `d9bf1f2` preserved canonical identifier validation and existing record scopes. [Run 50500804626](https://github.com/lakshya85664/PeopleCore/actions/runs/50500804626) passed all functional/audit gates and published the API image but the registry denied the analytics image. Image-source association labels were added in `31781b2`. [Final release run 50501564998](https://github.com/lakshya85664/PeopleCore/actions/runs/50501564998): **SUCCESS** — build, migrations, types/unit tests, core/AI/release integration, critical-level audits, evidence upload, all three GHCR image publications and cleanup completed successfully.
+- Published image names: `ghcr.io/lakshya85664/peoplecore-api`, `ghcr.io/lakshya85664/peoplecore-web`, `ghcr.io/lakshya85664/peoplecore-analytics`. The verified release published commit tag `31781b29312f6939931910dde01a92ce874b1815` and `latest` for all three images; package visibility/access is governed by GitHub settings. Main publishes immutable commit tags and latest only after gates pass.
+- HTTPS demo: `https://quartered-justifier-alone.ngrok-free.dev` was verified 19 December 2026 with valid TLS and status 200 for /, /api/v1/health, /api/v1/ready. This URL is temporary and may be offline or assigned to a different project. Recheck before demonstration. Password rotation is required; the verification establishes connectivity, not proof of password rotation.
+
+### Updating the existing repository
+
+```cmd
+cd /d E:\Tayana_Major_Projects\PeopleCore
+git status --short
+git add README.md
+git commit -m "Document verified PeopleCore release and assessment coverage"
+git push origin main
+```
+
+Check the Actions tab after pushing; even documentation commits trigger this workflow. Do not add the remote a second time. Avoid committing .env, backup keys, archive files, node_modules, or logs containing secrets.
 
 ## Assessment traceability and limitations
 
 [15-assessment coverage](docs/assessment-coverage.md) • [Batch 01](docs/batch01.md) • [Batch 02](docs/batch02.md) • [Release operations](docs/release.md).
 
-The application is designed for a synthetic assessment. Simulated external integrations are not real email/calendar/bank deliveries, MCP transport is a read-only subset, lexical embeddings have limited semantic recall, the provider smoke and actual CI/HTTPS remain pending until run, and this is not production HR compliance or a statutory payroll engine.
+The application is designed for a synthetic assessment. Simulated external integrations are not real email/calendar/bank deliveries, MCP transport is a read-only subset, lexical embeddings have limited semantic recall, live provider smoke, formal peer review and branch-protection enforcement are not verified, and this is not production HR compliance or a statutory payroll engine.
+
+
+## Repository structure and engineering walkthrough
+
+| Path | Responsibility |
+|---|---|
+| web/app/page.tsx | Responsive workspace, form interactions, role-aware navigation, AI assistant and workflow controls |
+| api/src/app.ts | Express routing, validation, authorization and transactional business operations |
+| api/src/db.ts | PostgreSQL connection boundary |
+| api/src/ai.ts | Assistant routing, scoped context, guarded proposal and feedback |
+| api/src/mcp.ts | Restricted read-only JSON-RPC tools |
+| api/src/worker.ts | Scheduled retention and recovery probe |
+| analytics/main.py | FastAPI service and Decimal calculations |
+| analytics/knowledge.py | Versioned policy vector retrieval |
+| analytics/evaluate.py | Deterministic AI benchmark |
+| database/001.sql through 005-release.sql | Relational schema, synthetic fixtures, AI and release migrations |
+| scripts/ | Local configuration, grouped verification, backups, HTTPS checks |
+| docs/api/ | 50 documented OpenAPI operations and Postman collection |
+| .github/workflows/ | CI quality gates, GHCR publishing and deployment verification |
+
+## 15-area assessment mapping (verified scope)
+
+| Area | Implementation / evidence |
+|---|---|
+| 01 Frontend | Interactive Next.js workspace and AI interface, web typecheck/build |
+| 02 Node / REST | Express, typed contracts, endpoint tests, API documentation |
+| 03 Database | Postgres tenant constraints, unique payroll, transactions, recovery |
+| 04 Security | Authentication, RBAC, tenant scoping, input validation, dependency audit |
+| 05 Python | Decimal payroll rules, benchmarks, pytest |
+| 06 AI service | FastAPI, policy ingestion, lexical retrieval, evaluation |
+| 07 Workflow | Attendance and shifts, leave approvals, replay protection |
+| 08 Integrations | Mock outbox, CSV export and restricted MCP |
+| 09 Containers | Seven services, scoped network and scheduled worker |
+| 10 Git collaboration | Git commits, PR template and CODEOWNERS template; real peer review not verified |
+| 11 CI/CD | Actions gates and GHCR release automation; see release record |
+| 12 Testing | 151 checks across final unit/evaluation/regression suites |
+| 13 Documentation | README, OpenAPI, collection and operations runbook |
+| 14 Deployment | Verified temporary HTTPS, encrypted backup and recovery |
+| 15 Troubleshooting | Incident recovery, outage fallback and regression checks |
+
+## Local troubleshooting
+
+- If the gateway becomes stale after replacing API or web, run `docker compose restart gateway`.
+- When web type checking encounters a read-only incremental state, use `docker compose exec -T web npm run typecheck -- --incremental false`.
+- Run `docker compose ps` and `docker compose logs --tail 80 api worker` for health and worker diagnosis.
+- If a previous project is running, leave its containers and volumes unchanged. Only run Compose from the PeopleCore directory. Avoid global cleanup, `docker system prune`, and local `docker compose down -v`.
+- Stop a temporary tunnel when not actively demonstrating; use synthetic records only.
+
+## Operational readiness boundary
+
+This is a release-ready assessment demonstration, not a certified production payroll or personal-data platform. No permanent public hosting, legal payroll compliance, live external delivery, full MCP conformance, external penetration test, or peer approval is claimed. Higher severity frontend dependencies remain in the risk register. Verify a fresh run, scan production images, secure and rotate credentials, configure real review policies and approved retention, and validate legal obligations before production use.
