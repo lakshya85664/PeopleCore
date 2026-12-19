@@ -1,0 +1,30 @@
+PASS health
+PASS readiness
+PASS unauthenticated
+PASS login admin
+PASS login employee
+PASS login manager
+PASS login isolated
+PASS login hr
+PASS login payroll
+PASS tenant directory
+PASS own employee
+PASS manager resource scope
+PASS isolated tenant
+PASS employee cannot view salary
+PASS HR cannot view salary
+PASS payroll cannot view audit
+PASS employee cannot create department
+PASS invalid month
+PASS payroll completed
+PASS payroll idempotent replay
+PASS unique payslips
+PASS payslip own only
+PASS payslip tenant isolated
+PASS analytics service connected
+PASS invalid leave dates
+PASS refresh rotates
+PASS old refresh revoked
+PASS logout
+PASS revoked token
+29/29 passed

@@ -1,0 +1,2 @@
+# Evidence status
+Workspace checks are captured from actual commands: API typecheck and 10 Vitest unit tests, Python 6 pytest tests (workspace library versions), Next.js typecheck and production build, pure Decimal payroll calculation benchmark. Docker is not installed in the authoring workspace; the PostgreSQL migration, Docker images, live gateway, and authenticated integration tests have NOT been executed here. Run scripts/verify_batch01.cmd after starting the stack on Windows. A full real deployment, CI run, live provider and all AI extensions remain unverified.

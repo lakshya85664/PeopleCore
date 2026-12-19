@@ -1,0 +1,118 @@
+[
+  {
+    "test": "health",
+    "passed": true
+  },
+  {
+    "test": "readiness",
+    "passed": true
+  },
+  {
+    "test": "unauthenticated",
+    "passed": true
+  },
+  {
+    "test": "login admin",
+    "passed": true
+  },
+  {
+    "test": "login employee",
+    "passed": true
+  },
+  {
+    "test": "login manager",
+    "passed": true
+  },
+  {
+    "test": "login isolated",
+    "passed": true
+  },
+  {
+    "test": "login hr",
+    "passed": true
+  },
+  {
+    "test": "login payroll",
+    "passed": true
+  },
+  {
+    "test": "tenant directory",
+    "passed": true
+  },
+  {
+    "test": "own employee",
+    "passed": true
+  },
+  {
+    "test": "manager resource scope",
+    "passed": true
+  },
+  {
+    "test": "isolated tenant",
+    "passed": true
+  },
+  {
+    "test": "employee cannot view salary",
+    "passed": true
+  },
+  {
+    "test": "HR cannot view salary",
+    "passed": true
+  },
+  {
+    "test": "payroll cannot view audit",
+    "passed": true
+  },
+  {
+    "test": "employee cannot create department",
+    "passed": true
+  },
+  {
+    "test": "invalid month",
+    "passed": true
+  },
+  {
+    "test": "payroll completed",
+    "passed": true
+  },
+  {
+    "test": "payroll idempotent replay",
+    "passed": true
+  },
+  {
+    "test": "unique payslips",
+    "passed": true
+  },
+  {
+    "test": "payslip own only",
+    "passed": true
+  },
+  {
+    "test": "payslip tenant isolated",
+    "passed": true
+  },
+  {
+    "test": "analytics service connected",
+    "passed": true
+  },
+  {
+    "test": "invalid leave dates",
+    "passed": true
+  },
+  {
+    "test": "refresh rotates",
+    "passed": true
+  },
+  {
+    "test": "old refresh revoked",
+    "passed": true
+  },
+  {
+    "test": "logout",
+    "passed": true
+  },
+  {
+    "test": "revoked token",
+    "passed": true
+  }
+]

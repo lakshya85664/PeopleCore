@@ -1,0 +1,32 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> peoplecore-api@1.0.0 typecheck
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> peoplecore-api@1.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /workspace/scratch/cc28b6ff8798/PeopleCore/api
+
+stdout | tests/core.test.ts > core security > health
+{"request_id":"b46a4aeb-a54f-4282-86a5-4658a8e83787","method":"GET","path":"/health","status":200,"ms":4}
+
+stdout | tests/core.test.ts > core security > rejects unauthenticated
+{"request_id":"4cfcbf58-5196-4399-8830-7ad29b05a22a","method":"GET","path":"/api/v1/employees","status":401,"ms":1}
+
+stdout | tests/core.test.ts > core security > rejects invalid JWT
+{"request_id":"e9f9dd8d-2706-4551-9887-e8911926dac0","method":"GET","path":"/api/v1/payslips","status":401,"ms":0}
+
+stdout | tests/core.test.ts > core security > validates login
+{"request_id":"4a899c9f-c24a-4f71-9e19-68a33f33b381","method":"POST","path":"/api/v1/auth/login","status":400,"ms":6}
+
+ ✓ tests/core.test.ts (10 tests) 49ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  11:54:20
+   Duration  663ms (transform 115ms, setup 0ms, collect 291ms, tests 49ms, environment 0ms, prepare 92ms)
+

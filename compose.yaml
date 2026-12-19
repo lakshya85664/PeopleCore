@@ -1,0 +1,72 @@
+name: peoplecore
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: peoplecore
+      POSTGRES_USER: peoplecore
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/001.sql:/docker-entrypoint-initdb.d/001.sql:ro
+      - ./database/002-seed.sh:/docker-entrypoint-initdb.d/002-seed.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U peoplecore -d peoplecore"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  analytics:
+    build: ./analytics
+    environment:
+      SERVICE_KEY: ${SERVICE_KEY:?set SERVICE_KEY}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  api:
+    build: ./api
+    environment:
+      PGHOST: postgres
+      PGUSER: peoplecore
+      PGDATABASE: peoplecore
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      SERVICE_KEY: ${SERVICE_KEY}
+      ANALYTICS_URL: http://analytics:8000
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      analytics: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://localhost:4000/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  web:
+    build: ./web
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://localhost:3000').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:${PEOPLECORE_PORT:-8077}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+volumes:
+  pgdata:

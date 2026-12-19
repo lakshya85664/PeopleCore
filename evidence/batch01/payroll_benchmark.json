@@ -1,0 +1,12 @@
+{
+  "records": 10000,
+  "elapsed_seconds": 0.0289,
+  "calculations_per_second": 346609,
+  "sample": {
+    "gross": "61675.00",
+    "deductions": "7725.81",
+    "net": "53949.19",
+    "rule_version": "synthetic-calendar-v1"
+  },
+  "scope": "pure calculation only, not API/database throughput"
+}
