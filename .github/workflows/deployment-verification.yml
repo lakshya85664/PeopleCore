@@ -1,0 +1,24 @@
+name: Approved HTTPS deployment verification
+on:
+  workflow_dispatch:
+    inputs:
+      https_url:
+        description: Public HTTPS PeopleCore URL (no credentials)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    environment: peoplecore-production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate TLS and gateway
+        env:
+          RELEASE_URL: ${{ inputs.https_url }}
+        run: python3 scripts/https_check.py "$RELEASE_URL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: peoplecore-https-verification
+          path: evidence/batch03/https.json

@@ -1,0 +1,70 @@
+name: PeopleCore quality and container release
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create ephemeral synthetic configuration
+        run: python3 scripts/setup_env.py
+      - name: Build and start core services
+        run: docker compose up -d --build --wait postgres redis analytics api web gateway
+      - name: Apply incremental migrations
+        run: |
+          for f in database/003-ai.sql database/004-policy-seed.sql database/005-release.sql; do
+            docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U peoplecore -d peoplecore < "$f"
+          done
+          docker compose up -d --wait worker
+      - name: Typecheck and deterministic unit tests
+        run: |
+          mkdir -p evidence/ci
+          set -o pipefail
+          docker compose exec -T api npm run typecheck | tee evidence/ci/api_typecheck.txt
+          docker compose exec -T api npm test | tee evidence/ci/api_tests.txt
+          docker compose exec -T analytics python -m pytest -q | tee evidence/ci/analytics_tests.txt
+          docker compose exec -T analytics python evaluate.py | tee evidence/ci/ai_evaluation.json
+          docker compose exec -T web npm run typecheck -- --incremental false | tee evidence/ci/web_typecheck.txt
+      - name: Live core, AI and release regression
+        run: |
+          set -o pipefail
+          python3 scripts/integration.py | tee evidence/ci/core.txt
+          python3 scripts/integration_batch02.py | tee evidence/ci/ai.txt
+          python3 scripts/release_integration.py | tee evidence/ci/release.txt
+          docker compose exec -T worker ./node_modules/.bin/tsx src/worker.ts --incident | tee evidence/ci/worker_incident.txt
+      - name: Dependency audit (critical findings block release)
+        run: |
+          set -o pipefail
+          docker compose exec -T api npm audit --audit-level=critical --json > evidence/ci/api_audit.json
+          docker compose exec -T web npm audit --audit-level=critical --json > evidence/ci/web_audit.json
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peoplecore-ci-evidence
+          path: evidence/ci
+          if-no-files-found: warn
+      - name: Publish verified container images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          namespace=$(printf '%s' "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          for service in api analytics web; do
+            docker tag "peoplecore-$service" "ghcr.io/$namespace-$service:${{ github.sha }}"
+            docker push "ghcr.io/$namespace-$service:${{ github.sha }}"
+            docker tag "peoplecore-$service" "ghcr.io/$namespace-$service:latest"
+            docker push "ghcr.io/$namespace-$service:latest"
+          done
+      - name: Cleanup ephemeral CI environment
+        if: always()
+        run: docker compose down -v

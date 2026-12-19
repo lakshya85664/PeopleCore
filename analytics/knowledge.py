@@ -66,7 +66,7 @@ async def respond(p:Search):
                     response.raise_for_status(); body=response.json();out=Answer.model_validate_json(body["choices"][0]["message"]["content"])
                     if not out.citations or not set(out.citations)<=set(base.citations) or UNSAFE.search(out.answer):raise ValueError("Untrusted output")
                     return Result(**out.model_dump(),provider="openai-compatible",outcome="generated",scores=base.scores,usage_tokens=int(body.get("usage",{}).get("total_tokens",0)))
-            except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError):
+            except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError,ImportError):
                 if attempt==0:await asyncio.sleep(.25)
         return base.model_copy(update={"outcome":"fallback"})
 def router(auth):

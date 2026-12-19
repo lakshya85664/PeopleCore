@@ -1,0 +1,39 @@
+PASS login admin
+PASS login employee
+PASS login hr
+PASS login manager
+PASS login payroll
+PASS login isolated
+PASS MCP initialization
+PASS MCP allowlist
+PASS MCP own leave
+PASS MCP own attendance
+PASS MCP rejects unknown tool
+PASS MCP rejects scope override
+PASS employee holiday admin denied
+PASS HR holiday configured
+PASS night shift assigned
+PASS overnight shift time-zone duration
+PASS overnight assignment tenant isolation
+PASS leave excludes holiday
+PASS overlapping leave prevented
+PASS employee own approval forbidden
+PASS HR requires manager recommendation
+PASS manager recommendation
+PASS recommendation does not deduct balance
+PASS HR final approval
+PASS transactional leave deduction
+PASS duplicate approval rejected
+PASS replay balance unchanged
+PASS invalid attendance correction
+PASS employee correction denied
+PASS authorized audited correction
+PASS unauthorized salary access
+PASS unauthorized operations access
+PASS scheduled jobs observable
+PASS payroll established
+PASS duplicate payroll unchanged
+PASS payroll arithmetic invariant
+PASS HR document stored
+PASS document unauthorized read denied
+38/38 passed

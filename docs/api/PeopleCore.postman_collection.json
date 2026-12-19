@@ -1,0 +1,871 @@
+{
+  "info": {
+    "name": "PeopleCore HRMS release",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8077/api/v1"
+    },
+    {
+      "key": "demoPassword",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "employeeId",
+      "value": ""
+    },
+    {
+      "key": "departmentId",
+      "value": ""
+    },
+    {
+      "key": "shiftId",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "aiRequestId",
+      "value": ""
+    },
+    {
+      "key": "clientKey",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Liveness",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "public",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Database readiness",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/ready",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "public",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Synthetic account sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "public",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"employee@peoplecore.test\",\n  \"password\": \"{{demoPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) { const d=pm.response.json().data; pm.collectionVariables.set('accessToken',d.access_token); pm.collectionVariables.set('refreshToken',d.refresh_token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rotate refresh token",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/refresh",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "public",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Revoke session",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "authenticated"
+      }
+    },
+    {
+      "name": "Current actor",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/me",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "authenticated"
+      }
+    },
+    {
+      "name": "Employee directory",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/employees",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "tenant/own/direct reports"
+      }
+    },
+    {
+      "name": "Departments",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/departments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "tenant"
+      }
+    },
+    {
+      "name": "Shift definitions",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/shifts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "tenant"
+      }
+    },
+    {
+      "name": "Timezone-aware assigned shifts",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/shifts/schedule",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own/manager/HR"
+      }
+    },
+    {
+      "name": "Holiday calendar",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/holidays",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "tenant"
+      }
+    },
+    {
+      "name": "Attendance records",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/attendance",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own/manager/HR"
+      }
+    },
+    {
+      "name": "Leave requests",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/leave",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own/manager/HR"
+      }
+    },
+    {
+      "name": "Annual balances",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/leave/balances",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own/manager/HR"
+      }
+    },
+    {
+      "name": "Salary components",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/salary",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "payroll/admin"
+      }
+    },
+    {
+      "name": "Payroll runs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/payroll",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "payroll/admin"
+      }
+    },
+    {
+      "name": "Payslips",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/payslips",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own or payroll/admin"
+      }
+    },
+    {
+      "name": "Performance reviews",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reviews",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own/manager/HR"
+      }
+    },
+    {
+      "name": "Document metadata",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/documents",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own/HR/admin"
+      }
+    },
+    {
+      "name": "Authorized document content",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/documents/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own/HR/admin"
+      }
+    },
+    {
+      "name": "Audit history",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/audit",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin"
+      }
+    },
+    {
+      "name": "Workforce metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/analytics",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "manager/HR/admin"
+      }
+    },
+    {
+      "name": "Scheduled job status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/operations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "admin"
+      }
+    },
+    {
+      "name": "AI tool registry",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/ai/tools",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "authenticated"
+      }
+    },
+    {
+      "name": "Knowledge source status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/ai/knowledge",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin"
+      }
+    },
+    {
+      "name": "Persisted proposals",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/ai/agents",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own"
+      }
+    },
+    {
+      "name": "AI latency/usage/outcomes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/ai/metrics",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin"
+      }
+    },
+    {
+      "name": "Simulated outbox",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/integrations/outbox",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own/HR/admin"
+      }
+    },
+    {
+      "name": "Create department",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/departments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Design\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Onboard employee",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/employees",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"PC-NEW\",\n  \"name\": \"Synthetic Employee\",\n  \"email\": \"new@peoplecore.test\",\n  \"title\": \"Associate\",\n  \"department_id\": \"{{departmentId}}\",\n  \"hire_date\": \"2026-12-01\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Activate or offboard",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/employees/{{id}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"active\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Assign shift",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/shifts/assign",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"employee_id\": \"{{employeeId}}\",\n  \"shift_id\": \"{{shiftId}}\",\n  \"work_date\": \"2027-01-04\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create/update holiday",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/holidays",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"day\": \"2027-01-26\",\n  \"name\": \"Synthetic holiday\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Record check-in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/attendance/check-in",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own"
+      }
+    },
+    {
+      "name": "Record check-out",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/attendance/check-out",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own"
+      }
+    },
+    {
+      "name": "Correct attendance with reason",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/attendance/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"check_in\": \"2027-01-04T09:00:00+05:30\",\n  \"check_out\": \"2027-01-04T18:00:00+05:30\",\n  \"reason\": \"Synthetic correction\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Submit leave with overlap and working day validation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/leave",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_date\": \"2027-01-04\",\n  \"end_date\": \"2027-01-04\",\n  \"kind\": \"annual\",\n  \"reason\": \"Synthetic leave\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Manager recommends; HR final decision; admin exception",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/leave/{{id}}/decision",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "manager/HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"approved\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Upsert salary",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/salary/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "payroll/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"base\": 30000,\n  \"allowances\": 2000,\n  \"deductions\": 1000,\n  \"overtime_rate\": 150\n}"
+        }
+      }
+    },
+    {
+      "name": "Idempotent tenant/month payroll",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/payroll",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "payroll/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"period\": \"2026-11\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create performance review",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/reviews",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "manager/HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"employee_id\": \"{{employeeId}}\",\n  \"period\": \"2026 Q4\",\n  \"rating\": 4,\n  \"notes\": \"Synthetic review\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Store synthetic document",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/documents",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"employee_id\": \"{{employeeId}}\",\n  \"title\": \"Handbook\",\n  \"content\": \"Synthetic policy\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Grounded assistant (60 requests/minute per user)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/ai/assistant",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "authenticated, own, authorized policies",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What is annual leave policy?\",\n  \"tool\": \"auto\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Record helpful/incorrect feedback",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/ai/feedback",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own response",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ai_request_id\": \"{{aiRequestId}}\",\n  \"rating\": \"helpful\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Index or replace authorized policy",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/ai/knowledge",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source_key\": \"demo-policy\",\n  \"title\": \"Demo\",\n  \"content\": \"Approved synthetic leave policy.\",\n  \"roles\": [\n    \"hr\",\n    \"administrator\"\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Revoke source and remove chunks",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/ai/knowledge/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "HR/admin"
+      }
+    },
+    {
+      "name": "Create idempotent approval proposal",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/ai/agents/leave",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_date\": \"2027-01-04\",\n  \"end_date\": \"2027-01-04\",\n  \"kind\": \"annual\",\n  \"reason\": \"Synthetic leave\",\n  \"client_key\": \"{{clientKey}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Confirm or reject; never auto-approve HR leave",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/ai/agents/{{id}}/decision",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "own proposal",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"approve\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Confirmed simulated CSV; no bank instructions",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/integrations/payroll-export",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "payroll/admin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"run_id\": \"{{runId}}\",\n  \"confirm\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Read-only MCP-compatible JSON-RPC tools",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/mcp",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "authenticated own records",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/list\"\n}"
+        }
+      }
+    }
+  ]
+}

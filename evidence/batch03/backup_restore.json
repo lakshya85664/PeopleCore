@@ -1,0 +1,23 @@
+{
+  "encrypted": true,
+  "wrong_key_rejected": true,
+  "cipher": "AES-256-GCM",
+  "backup_bytes": 70134,
+  "backup_sha256": "ce5cf07c5b89c07bcb2bcc9115ed910830a411f96903a96118809963ba143df8",
+  "source_counts": {
+    "employees": 7,
+    "leave_requests": 2,
+    "payroll_runs": 1,
+    "payslips": 6,
+    "agent_runs": 2
+  },
+  "restored_counts": {
+    "employees": 7,
+    "leave_requests": 2,
+    "payroll_runs": 1,
+    "payslips": 6,
+    "agent_runs": 2
+  },
+  "restore_database_removed": true,
+  "passed": true
+}

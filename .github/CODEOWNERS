@@ -1,0 +1,5 @@
+# Replace @YOUR_GITHUB_USERNAME with the actual repository code owner in GitHub before enabling required reviews.
+# /analytics/main.py @YOUR_GITHUB_USERNAME
+# /database/ @YOUR_GITHUB_USERNAME
+# /analytics/knowledge.py @YOUR_GITHUB_USERNAME
+# /api/src/ai.ts @YOUR_GITHUB_USERNAME

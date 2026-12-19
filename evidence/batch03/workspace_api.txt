@@ -1,0 +1,46 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> peoplecore-api@1.0.0 typecheck
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> peoplecore-api@1.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /workspace/scratch/cc28b6ff8798/PeopleCore/api
+
+ ✓ tests/ai.test.ts (7 tests) 8ms
+stdout | tests/core.test.ts > core security > health
+{"request_id":"77ad8f90-84db-4558-baef-8c20fd0d950f","method":"GET","path":"/health","status":200,"ms":4}
+
+stdout | tests/core.test.ts > core security > rejects unauthenticated
+{"request_id":"1914f5c9-3bbb-49b8-b403-02e30f186548","method":"GET","path":"/api/v1/employees","status":401,"ms":2}
+
+stdout | tests/core.test.ts > core security > rejects invalid JWT
+{"request_id":"baee676b-7db1-4c14-8527-3908a61ac98f","method":"GET","path":"/api/v1/payslips","status":401,"ms":1}
+
+stdout | tests/release.test.ts > release security endpoints > MCP requires authentication
+{"request_id":"f2543ef0-ae97-4789-8457-e3e96bc3cb69","method":"POST","path":"/api/v1/mcp","status":401,"ms":4}
+
+stdout | tests/release.test.ts > release security endpoints > operations requires authentication
+{"request_id":"f5eb60c5-c886-4702-ba41-48c60c8ce778","method":"GET","path":"/api/v1/operations","status":401,"ms":1}
+
+stdout | tests/core.test.ts > core security > validates login
+{"request_id":"72314993-9c97-4623-9d54-79150c2ae2d7","method":"POST","path":"/api/v1/auth/login","status":400,"ms":10}
+
+stdout | tests/release.test.ts > release security endpoints > schedule requires authentication
+{"request_id":"ccd69900-1192-401a-bece-4871864b480d","method":"GET","path":"/api/v1/shifts/schedule","status":401,"ms":1}
+
+ ✓ tests/core.test.ts (10 tests) 54ms
+stdout | tests/release.test.ts > release security endpoints > holiday administration requires authentication
+{"request_id":"d692be03-7b36-4dd7-8661-745463ea4ddb","method":"POST","path":"/api/v1/holidays","status":401,"ms":0}
+
+ ✓ tests/release.test.ts (4 tests) 55ms
+
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Start at  13:05:44
+   Duration  720ms (transform 236ms, setup 0ms, collect 829ms, tests 118ms, environment 1ms, prepare 308ms)
+

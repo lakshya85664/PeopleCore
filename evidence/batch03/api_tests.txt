@@ -1,0 +1,40 @@
+
+> peoplecore-api@1.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /app
+
+ ✓ tests/ai.test.ts (7 tests) 14ms
+stdout | tests/core.test.ts > core security > health
+{"request_id":"d7009cb1-f58b-4a96-b1cb-3afd236a99fd","method":"GET","path":"/health","status":200,"ms":10}
+
+stdout | tests/release.test.ts > release security endpoints > MCP requires authentication
+{"request_id":"750e215c-a264-4169-8a63-eac1a74307fc","method":"POST","path":"/api/v1/mcp","status":401,"ms":10}
+
+stdout | tests/core.test.ts > core security > rejects unauthenticated
+{"request_id":"cf090fe5-b38d-4dd6-92ae-f98911a4b465","method":"GET","path":"/api/v1/employees","status":401,"ms":3}
+
+stdout | tests/release.test.ts > release security endpoints > operations requires authentication
+{"request_id":"660c222d-d5d9-4a2d-9843-a5644f720ebf","method":"GET","path":"/api/v1/operations","status":401,"ms":2}
+
+stdout | tests/release.test.ts > release security endpoints > schedule requires authentication
+{"request_id":"33c7dc3b-2667-4c7b-891d-d865b6efa249","method":"GET","path":"/api/v1/shifts/schedule","status":401,"ms":1}
+
+stdout | tests/core.test.ts > core security > rejects invalid JWT
+{"request_id":"4e5f7cf4-10b2-47dd-8421-1301413b2ca8","method":"GET","path":"/api/v1/payslips","status":401,"ms":3}
+
+stdout | tests/release.test.ts > release security endpoints > holiday administration requires authentication
+{"request_id":"b91404ee-734d-4faf-9aa3-0340609466b0","method":"POST","path":"/api/v1/holidays","status":401,"ms":1}
+
+ ✓ tests/release.test.ts (4 tests) 92ms
+stdout | tests/core.test.ts > core security > validates login
+{"request_id":"4492a570-bf80-4def-93be-d001d146b731","method":"POST","path":"/api/v1/auth/login","status":400,"ms":15}
+
+ ✓ tests/core.test.ts (10 tests) 120ms
+
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Start at  13:47:05
+   Duration  2.15s (transform 609ms, setup 0ms, collect 1.92s, tests 226ms, environment 2ms, prepare 1.45s)
+
