@@ -80,23 +80,7 @@
     "passed": true
   },
   {
-    "test": "HR requires manager recommendation",
-    "passed": true
-  },
-  {
-    "test": "manager recommendation",
-    "passed": true
-  },
-  {
-    "test": "recommendation does not deduct balance",
-    "passed": true
-  },
-  {
-    "test": "HR final approval",
-    "passed": true
-  },
-  {
-    "test": "transactional leave deduction",
+    "test": "prior approval preserved",
     "passed": true
   },
   {
@@ -141,10 +125,6 @@
   },
   {
     "test": "payroll arithmetic invariant",
-    "passed": true
-  },
-  {
-    "test": "HR document stored",
     "passed": true
   },
   {

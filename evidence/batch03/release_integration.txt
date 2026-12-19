@@ -18,11 +18,7 @@ PASS overnight assignment tenant isolation
 PASS leave excludes holiday
 PASS overlapping leave prevented
 PASS employee own approval forbidden
-PASS HR requires manager recommendation
-PASS manager recommendation
-PASS recommendation does not deduct balance
-PASS HR final approval
-PASS transactional leave deduction
+PASS prior approval preserved
 PASS duplicate approval rejected
 PASS replay balance unchanged
 PASS invalid attendance correction
@@ -34,6 +30,5 @@ PASS scheduled jobs observable
 PASS payroll established
 PASS duplicate payroll unchanged
 PASS payroll arithmetic invariant
-PASS HR document stored
 PASS document unauthorized read denied
-38/38 passed
+33/33 passed

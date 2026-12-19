@@ -16,7 +16,7 @@ app.use((req,res,next)=>{res.locals.rid=randomUUID();res.setHeader("X-Request-ID
 app.use("/api/v1",api);
 class Err extends Error{constructor(public status:number,message:string){super(message);}}
 const assert=(ok:unknown,status:number,message:string)=>{if(!ok)throw new Err(status,message)};
-const uuid=z.string().uuid(), date=z.string().date(), month=z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
+const uuid=z.string().regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/), date=z.string().date(), month=z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
 const hash=(s:string)=>createHash("sha256").update(s).digest("hex");
 const secret=()=>{if(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32)throw new Err(503,"Authentication configuration missing");return process.env.JWT_SECRET;};
 const actor=(res:Response)=>res.locals.actor as Actor;
